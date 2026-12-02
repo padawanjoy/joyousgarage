@@ -32,7 +32,6 @@ export const metadata: Metadata = {
   description: SITE.description,
   authors: [{ name: SITE.author.name }],
   alternates: {
-    canonical: "/",
     types: {
       "application/rss+xml": `${SITE.url}/rss.xml`,
     },
@@ -111,11 +110,6 @@ export default function RootLayout({
                   SITE.author.threads,
                   SITE.author.x,
                 ],
-              },
-              potentialAction: {
-                "@type": "SearchAction",
-                target: `${SITE.url}/search?q={search_term_string}`,
-                "query-input": "required name=search_term_string",
               },
             }),
           }}

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/uses",
   title: "Uses",
   description: "지금 매일 쓰는 도구들 — 하드웨어, 에디터, 터미널, 일상 앱.",
-};
+});
 
 interface Item {
   name: string;

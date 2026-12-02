@@ -1,4 +1,6 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { Hero } from "@/components/hero";
@@ -8,6 +10,8 @@ import { ProjectCard } from "@/components/project-card";
 import { NewsletterCTA } from "@/components/newsletter-cta";
 import { formatPostDate, getAllPosts } from "@/lib/posts";
 import { PROJECTS } from "@/lib/projects";
+
+export const metadata: Metadata = pageMeta({ path: "/" });
 
 export default function Home() {
   const recentPosts = getAllPosts().slice(0, 3);

@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { PROJECTS, type Project } from "@/lib/projects";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/projects",
   title: "Projects",
   description: "지금 만들고 있는 작업들의 기록.",
-};
+});
 
 function StatusBadge({ status }: { status: Project["status"] }) {
   return (

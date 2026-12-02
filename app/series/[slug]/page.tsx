@@ -6,6 +6,7 @@ import { Footer } from "@/components/footer";
 import { SERIES } from "@/lib/series";
 import { getPostsInSeries, formatPostDate } from "@/lib/posts";
 import { SITE } from "@/lib/site-config";
+import { pageMeta } from "@/lib/seo";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -19,17 +20,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const series = SERIES[slug];
   if (!series) return {};
-  return {
+  return pageMeta({
+    path: `/series/${slug}`,
     title: series.name,
     description: series.description,
-    alternates: { canonical: `/series/${slug}` },
-    openGraph: {
-      title: series.name,
-      description: series.description,
-      url: `${SITE.url}/series/${slug}`,
-      type: "website",
-    },
-  };
+  });
 }
 
 export default async function SeriesPage({ params }: Props) {

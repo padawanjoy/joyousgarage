@@ -17,6 +17,7 @@ import { SITE } from "@/lib/site-config";
 import { ShareButtons } from "@/components/share-buttons";
 import { AdSlot } from "@/components/ad-slot";
 import { SERIES } from "@/lib/series";
+import { pageMeta } from "@/lib/seo";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -30,17 +31,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const post = getPostBySlug(slug);
   if (!post) return {};
-  return {
+  return pageMeta({
+    path: `/writing/${post.slug}`,
     title: post.title,
     description: post.description,
-    openGraph: {
-      type: "article",
-      title: post.title,
-      description: post.description,
+    article: {
       publishedTime: post.date,
+      modifiedTime: post.updated,
       tags: post.tags,
     },
-  };
+  });
 }
 
 export default async function PostPage({ params }: PageProps) {
@@ -90,7 +90,7 @@ export default async function PostPage({ params }: PageProps) {
       url: SITE.url,
     },
     datePublished: post.date,
-    dateModified: post.date,
+    dateModified: post.updated ?? post.date,
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": `${SITE.url}/writing/${post.slug}`,

@@ -1,10 +1,14 @@
 import { ImageResponse } from "next/og";
 import { SITE } from "@/lib/site-config";
-import { formatPostDate, getPostBySlug } from "@/lib/posts";
+import { formatPostDate, getAllPosts, getPostBySlug } from "@/lib/posts";
 
 export const alt = "JoyousGarage post";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+
+export function generateStaticParams() {
+  return getAllPosts().map((p) => ({ slug: p.slug }));
+}
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -129,8 +133,9 @@ export default async function PostOGImage({ params }: Props) {
                 maxWidth: "85%",
               }}
             >
-              {post.description.slice(0, 110)}
-              {post.description.length > 110 ? "…" : ""}
+              {post.description.length > 110
+                ? `${post.description.slice(0, 110)}…`
+                : post.description}
             </div>
           )}
         </div>
@@ -146,9 +151,7 @@ export default async function PostOGImage({ params }: Props) {
             letterSpacing: "0.06em",
           }}
         >
-          <span>
-            {formatPostDate(post.date)} · {post.readingMinutes} min read
-          </span>
+          <span>{`${formatPostDate(post.date)} · ${post.readingMinutes} min read`}</span>
           <span>{SITE.author.name}</span>
         </div>
       </div>

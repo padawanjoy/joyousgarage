@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { PostCard } from "@/components/post-card";
 import { formatPostDate, getAllPosts } from "@/lib/posts";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/writing",
   title: "Writing",
   description: "코드, 도구, 그 사이의 노트.",
-};
+});
 
 interface Props {
   searchParams: Promise<{ tag?: string }>;

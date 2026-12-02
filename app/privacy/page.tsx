@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/privacy",
   title: "Privacy Policy",
   description: "JoyousGarage 개인정보처리방침 — 어떤 정보를 수집하고 어떻게 사용하는지.",
-};
+});
 
 export default function PrivacyPage() {
   return (

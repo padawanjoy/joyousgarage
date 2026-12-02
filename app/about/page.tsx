@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/about",
   title: "About",
-  description:
-    "Padawan Joy — 코드를 오래 짜온 개발자. 웹 · 데스크톱 · 모바일 · AI 사이를 오갑니다.",
-};
+  description: "Padawan Joy — 코드를 오래 짜온 개발자. 웹 · 데스크톱 · 모바일 · AI 사이를 오갑니다.",
+});
 
 export default function AboutPage() {
   return (

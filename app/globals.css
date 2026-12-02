@@ -1128,6 +1128,9 @@ footer a:hover { color: var(--ink-strong); }
   margin: var(--s-8) 0 var(--s-7);
   min-height: 100px;
 }
+.ad-slot[data-ad-status="unfilled"] {
+  display: none !important;
+}
 
 /* ─────────── SHARE BUTTONS ─────────── */
 .share-buttons {

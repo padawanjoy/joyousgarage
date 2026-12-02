@@ -10,6 +10,7 @@ export type PostCategory = "Tutorial" | "Essay" | "Deep Dive" | "Note";
 export interface PostFrontmatter {
   title: string;
   date: string;
+  updated?: string;
   category: PostCategory;
   description: string;
   tags?: string[];

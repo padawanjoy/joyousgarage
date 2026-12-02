@@ -11,6 +11,7 @@ export function middleware() {
 
 export const config = {
   matcher: [
+    "/:id(\\d+)",
     "/entry/:path*",
     "/m",
     "/m/:path*",
