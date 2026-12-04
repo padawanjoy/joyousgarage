@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { SITE } from "@/lib/site-config";
 import { formatPostDate, getAllPosts, getPostBySlug } from "@/lib/posts";
+import { ogFonts } from "@/lib/og-fonts";
 
 export const alt = "JoyousGarage post";
 export const size = { width: 1200, height: 630 };
@@ -17,6 +18,7 @@ interface Props {
 export default async function PostOGImage({ params }: Props) {
   const { slug } = await params;
   const post = getPostBySlug(slug);
+  const fonts = await ogFonts();
 
   if (!post) {
     return new ImageResponse(
@@ -29,15 +31,16 @@ export default async function PostOGImage({ params }: Props) {
             alignItems: "center",
             justifyContent: "center",
             fontSize: 64,
-            background: "#EFF2F9",
-            color: "#4A5560",
-            fontFamily: "system-ui, sans-serif",
+            fontWeight: 700,
+            background: "#FAFAF9",
+            color: "#23262A",
+            fontFamily: "Pretendard",
           }}
         >
           {SITE.name}
         </div>
       ),
-      { ...size },
+      { ...size, fonts },
     );
   }
 
@@ -51,111 +54,82 @@ export default async function PostOGImage({ params }: Props) {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "80px",
-          background:
-            "linear-gradient(135deg, #EFF2F9 0%, #E4EBF1 100%)",
-          fontFamily: "system-ui, -apple-system, sans-serif",
-          color: "#4A5560",
+          background: "#FAFAF9",
+          fontFamily: "Pretendard",
+          color: "#23262A",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <div
-            style={{
-              width: 16,
-              height: 16,
-              borderRadius: 999,
-              background: "#F08081",
-              boxShadow: "0 0 0 7px rgba(240, 128, 129, 0.18)",
-            }}
-          />
-          <div
-            style={{
-              fontSize: 26,
-              fontWeight: 600,
-              letterSpacing: "-0.02em",
-              color: "#4A5560",
-              display: "flex",
-            }}
-          >
-            <span>Joyous</span>
-            <span style={{ color: "#6E7F8D", fontWeight: 400, marginLeft: 2 }}>
-              Garage
-            </span>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div style={{ width: 14, height: 14, borderRadius: 999, background: "#F08081" }} />
+          <div style={{ display: "flex", fontSize: 26, letterSpacing: "-0.02em" }}>
+            <span style={{ fontWeight: 600, color: "#23262A" }}>Joyous</span>
+            <span style={{ fontWeight: 400, color: "#61666D" }}>Garage</span>
           </div>
         </div>
-
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 28,
-            maxWidth: "90%",
-          }}
-        >
+        <div style={{ display: "flex", flexDirection: "column", gap: 26, maxWidth: "92%" }}>
           <div
             style={{
               display: "flex",
-              fontSize: 18,
-              fontFamily: "ui-monospace, monospace",
-              color: "#DB6970",
-              letterSpacing: "0.1em",
-              textTransform: "uppercase",
-              fontWeight: 500,
-              padding: "8px 18px",
-              background: "#EFF2F9",
-              borderRadius: 999,
               alignSelf: "flex-start",
-              boxShadow:
-                "inset -2px -2px 5px rgba(250, 251, 255, 0.7), inset 3px 3px 6px rgba(22, 27, 29, 0.12)",
+              padding: "8px 18px",
+              fontSize: 22,
+              fontWeight: 600,
+              color: "#B23F4A",
+              background: "#F1F1EF",
+              border: "1px solid #E3E3DF",
+              borderRadius: 999,
             }}
           >
             {post.category}
           </div>
-
           <div
             style={{
-              fontSize: post.title.length > 30 ? 64 : 80,
+              fontSize: post.title.length > 24 ? 60 : 76,
               fontWeight: 700,
-              lineHeight: 1.12,
+              lineHeight: 1.2,
               letterSpacing: "-0.025em",
-              color: "#1F2A36",
+              wordBreak: "keep-all",
+              color: "#23262A",
             }}
           >
             {post.title}
           </div>
-
           {post.description && (
             <div
               style={{
-                fontSize: 28,
-                fontWeight: 300,
-                lineHeight: 1.4,
-                color: "#6E7F8D",
-                maxWidth: "85%",
+                fontSize: 26,
+                wordBreak: "keep-all",
+                fontWeight: 400,
+                lineHeight: 1.45,
+                color: "#61666D",
+                maxWidth: "88%",
               }}
             >
-              {post.description.length > 110
-                ? `${post.description.slice(0, 110)}…`
+              {post.description.length > 90
+                ? `${post.description.slice(0, 90)}…`
                 : post.description}
             </div>
           )}
         </div>
-
         <div
           style={{
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            fontSize: 20,
-            color: "#6E7F8D",
-            fontFamily: "ui-monospace, 'SF Mono', monospace",
-            letterSpacing: "0.06em",
+            paddingTop: 24,
+            borderTop: "1px solid #E3E3DF",
+            fontSize: 22,
+            color: "#61666D",
           }}
         >
-          <span>{`${formatPostDate(post.date)} · ${post.readingMinutes} min read`}</span>
+          <div style={{ display: "flex", gap: 24 }}>
+            <span>{formatPostDate(post.date)}</span>
+            <span>{`${post.readingMinutes} min read`}</span>
+          </div>
           <span>{SITE.author.name}</span>
         </div>
       </div>
     ),
-    { ...size },
+    { ...size, fonts },
   );
 }

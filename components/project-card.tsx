@@ -9,16 +9,12 @@ export interface ProjectCardData {
 
 export function ProjectCard({ project }: { project: ProjectCardData }) {
   return (
-    <Link href={project.href} className="project-card">
-      <div className="stack">
-        {project.stack.map((s) => (
-          <span key={s} className="chip">
-            {s}
-          </span>
-        ))}
-      </div>
-      <h4>{project.title}</h4>
-      <p>{project.description}</p>
+    <Link href={project.href} className="project-row">
+      <span className="project-row-main">
+        <h3 className="project-row-title">{project.title}</h3>
+        <span className="project-row-desc">{project.description}</span>
+      </span>
+      <span className="project-row-stack">{project.stack.join(", ")}</span>
     </Link>
   );
 }

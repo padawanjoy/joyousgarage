@@ -9,7 +9,7 @@ import { formatPostDate, getAllPosts } from "@/lib/posts";
 export const metadata: Metadata = pageMeta({
   path: "/writing",
   title: "Writing",
-  description: "코드, 도구, 그 사이의 노트.",
+  description: "개발하며 배우고 경험한 것들을 기록합니다.",
 });
 
 interface Props {
@@ -32,38 +32,36 @@ export default async function WritingIndex({ searchParams }: Props) {
   return (
     <>
       <Header />
-      <main className="writing-page">
+      <main id="main" className="writing-page">
         <header className="page-header">
-          <div className="section-eyebrow">Writing</div>
-          <h1 className="section-title">
-            Recent <em>writing</em>.
-          </h1>
+          <h1 className="section-title">Writing</h1>
           {tag ? (
             <p className="page-lead writing-filter">
-              <span>Filtered by</span>{" "}
               <span className="writing-filter-tag">#{tag}</span>
               <Link href="/writing" className="writing-filter-clear" aria-label="필터 지우기">
                 ×
               </Link>
             </p>
           ) : (
-            <p className="page-lead">코드, 도구, 그 사이의 노트.</p>
+            <p className="page-lead">개발하며 배우고 경험한 것들을 기록합니다.</p>
           )}
           <p className="page-meta">
             {posts.length} {tag ? `match${posts.length === 1 ? "" : "es"}` : "posts"}
-            {!tag && all.length > 0 && ` · since ${new Date(all[all.length - 1].date).getFullYear()}`}
+            {!tag && all.length > 0 && ` since ${new Date(all[all.length - 1].date).getFullYear()}`}
           </p>
         </header>
 
         {posts.length === 0 ? (
           <p className="writing-empty">
-            {tag ? `#${tag} 태그가 붙은 글이 아직 없습니다.` : "아직 발행된 글이 없습니다."}
+            {tag ? `#${tag} 태그의 글이 없어요.` : "아직 발행된 글이 없어요."}
           </p>
         ) : (
           years.map((year) => (
-            <section key={year} className="writing-year">
-              <h2 className="writing-year-label">{year}</h2>
-              <div className="posts">
+            <section key={year} className="row">
+              <div className="row-head">
+                <h2 className="row-title">{year}</h2>
+              </div>
+              <div className="row-body posts">
                 {grouped.get(year)!.map((post) => (
                   <PostCard
                     key={post.slug}

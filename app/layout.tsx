@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Outfit, Inter, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
@@ -55,6 +55,13 @@ export const metadata: Metadata = {
       "naver-site-verification": "ce8ab3e83f57c43aa2540d6ccb84df49e87fe5c1",
     },
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FAFAF9" },
+    { media: "(prefers-color-scheme: dark)", color: "#16181A" },
+  ],
 };
 
 // Applies the saved theme before paint to avoid a flash of the wrong theme.
@@ -117,6 +124,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
       </head>
       <body>
+        <a className="skip-link" href="#main">본문 바로가기</a>
         <ThemeProvider>{children}</ThemeProvider>
         <Analytics />
       </body>

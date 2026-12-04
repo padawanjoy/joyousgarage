@@ -13,9 +13,7 @@ export function CodeBlock(props: ComponentProps<"pre">) {
       await navigator.clipboard.writeText(code);
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
-    } catch {
-      /* noop */
-    }
+    } catch {}
   }
 
   return (
@@ -25,7 +23,7 @@ export function CodeBlock(props: ComponentProps<"pre">) {
         type="button"
         className={`code-copy ${copied ? "copied" : ""}`}
         onClick={copy}
-        aria-label="Copy code to clipboard"
+        aria-label="코드 복사하기"
       >
         {copied ? "Copied" : "Copy"}
       </button>

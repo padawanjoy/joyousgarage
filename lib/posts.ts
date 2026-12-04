@@ -15,13 +15,13 @@ export interface PostFrontmatter {
   description: string;
   tags?: string[];
   draft?: boolean;
-  series?: string;        // series slug (matches keys in lib/series.ts)
-  seriesOrder?: number;   // 1-based ordering within the series
+  series?: string;
+  seriesOrder?: number;
 }
 
 export interface Post extends PostFrontmatter {
   slug: string;
-  content: string;         // raw MDX (frontmatter stripped)
+  content: string;
   readingMinutes: number;
 }
 

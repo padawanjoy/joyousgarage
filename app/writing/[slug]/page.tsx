@@ -116,22 +116,19 @@ export default async function PostPage({ params }: PageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Header />
-      <main className="post-main">
+      <main id="main" className="post-main">
         <article className="post-article">
           <header className="post-header">
             {series && (
               <div className="post-series">
-                <Link href={`/series/${series.slug}`}>
-                  Series · {series.name} · {String(post.seriesOrder).padStart(2, "0")}
-                </Link>
+                <Link href={`/series/${series.slug}`}>{series.name}</Link>
+                <span>시리즈 {post.seriesOrder}편</span>
               </div>
             )}
             <div className="post-meta-large">
-              <span className="pill">{post.category}</span>
-              <span className="sep">·</span>
               <time dateTime={post.date}>{formatPostDate(post.date)}</time>
-              <span className="sep">·</span>
-              <span>{post.readingMinutes} min</span>
+              <span>{post.readingMinutes} min read</span>
+              <span className="post-cat">{post.category}</span>
             </div>
             <h1 className="post-title">{post.title}</h1>
             <p className="post-lead">{post.description}</p>
@@ -145,7 +142,7 @@ export default async function PostPage({ params }: PageProps) {
                 <Link
                   key={t}
                   href={`/writing?tag=${encodeURIComponent(t)}`}
-                  className="chip chip-link"
+                  className="post-tag"
                 >
                   #{t}
                 </Link>
@@ -163,7 +160,7 @@ export default async function PostPage({ params }: PageProps) {
           <PostNav slug={post.slug} />
 
           <nav className="post-back">
-            <Link href="/writing">← All posts</Link>
+            <Link className="text-link" href="/writing">All posts</Link>
           </nav>
         </article>
       </main>
@@ -176,10 +173,10 @@ function PostNav({ slug }: { slug: string }) {
   const { prev, next } = getAdjacentPosts(slug);
   if (!prev && !next) return null;
   return (
-    <nav className="post-nav" aria-label="Post navigation">
+    <nav className="post-nav" aria-label="이전 글과 다음 글">
       {prev ? (
         <Link href={`/writing/${prev.slug}`} className="post-nav-link prev">
-          <span className="post-nav-direction">← 이전 글</span>
+          <span className="post-nav-direction">Previous post</span>
           <span className="post-nav-title">{prev.title}</span>
         </Link>
       ) : (
@@ -187,7 +184,7 @@ function PostNav({ slug }: { slug: string }) {
       )}
       {next ? (
         <Link href={`/writing/${next.slug}`} className="post-nav-link next">
-          <span className="post-nav-direction">다음 글 →</span>
+          <span className="post-nav-direction">Next post</span>
           <span className="post-nav-title">{next.title}</span>
         </Link>
       ) : (

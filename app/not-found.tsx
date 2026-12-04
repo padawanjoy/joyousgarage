@@ -5,28 +5,27 @@ import { Footer } from "@/components/footer";
 
 export const metadata: Metadata = {
   title: "Page not found",
-  description: "찾으려는 페이지가 없습니다.",
+  description: "찾으시는 페이지가 없어요.",
 };
 
 export default function NotFound() {
   return (
     <>
       <Header />
-      <main className="not-found-page">
+      <main id="main" className="not-found-page">
         <section className="not-found-content">
-          <div className="section-eyebrow">404</div>
           <h1 className="section-title">
-            Page <em>not found</em>.
+            Page not found
           </h1>
           <p className="page-lead">
-            주소가 잘못되었거나, 글이 옮겨졌거나, 아직 만들어지지 않은 페이지일 수 있습니다.
+            주소가 잘못되었거나 페이지가 이동 또는 삭제되었을 수 있어요.
           </p>
           <div className="not-found-actions">
             <Link href="/" className="not-found-link">
-              ← 홈으로
+              Back to home
             </Link>
             <Link href="/writing" className="not-found-link">
-              All writing →
+              All posts
             </Link>
           </div>
         </section>

@@ -16,9 +16,7 @@ export function AdSlot({ slot }: Props) {
   useEffect(() => {
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
-    } catch {
-      /* noop */
-    }
+    } catch {}
   }, []);
 
   return (

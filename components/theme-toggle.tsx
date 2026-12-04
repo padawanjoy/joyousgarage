@@ -5,7 +5,7 @@ import { useTheme } from "./theme-provider";
 export function ThemeToggle() {
   const { toggle } = useTheme();
   return (
-    <button className="icon-btn" onClick={toggle} aria-label="Toggle theme">
+    <button className="icon-btn" onClick={toggle} aria-label="화면 테마 변경">
       <svg
         className="moon"
         fill="none"

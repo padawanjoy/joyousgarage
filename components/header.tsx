@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useFocusTrap } from "@/lib/use-focus-trap";
 import { ThemeToggle } from "./theme-toggle";
 import { Logo } from "./logo";
 import { SearchModal } from "./search-modal";
@@ -19,6 +20,13 @@ export function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
+  const drawerRef = useRef<HTMLElement>(null);
+  const [shortcut, setShortcut] = useState("⌘K");
+  useFocusTrap(drawerRef, mobileOpen);
+
+  useEffect(() => {
+    if (!/Mac|iPhone|iPad/i.test(navigator.userAgent)) setShortcut("Ctrl+K");
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60);
@@ -57,53 +65,55 @@ export function Header() {
   return (
     <>
       <header className={`site-header ${scrolled ? "scrolled" : ""}`}>
-        <Logo href="/" />
-        <nav className="primary" aria-label="Primary">
-          {NAV_ITEMS.map(({ href, label }) => {
-            const active = pathname === href || pathname.startsWith(`${href}/`);
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={active ? "active" : undefined}
-                aria-current={active ? "page" : undefined}
-              >
-                {label}
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="nav-tools">
-          <button
-            className="icon-btn"
-            aria-label="Search"
-            title="Search (⌘K)"
-            onClick={() => setSearchOpen(true)}
-          >
-            <svg fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m21 21-4.3-4.3" />
-            </svg>
-          </button>
-          <ThemeToggle />
-          <a className="icon-btn" href="/rss.xml" aria-label="RSS" title="RSS feed">
-            <svg fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M4 11a9 9 0 0 1 9 9" />
-              <path d="M4 4a16 16 0 0 1 16 16" />
-              <circle cx="5" cy="19" r="1.2" fill="currentColor" />
-            </svg>
-          </a>
-          <button
-            className={`icon-btn nav-burger ${mobileOpen ? "open" : ""}`}
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-drawer"
-            onClick={() => setMobileOpen((v) => !v)}
-          >
-            <span aria-hidden />
-            <span aria-hidden />
-            <span aria-hidden />
-          </button>
+        <div className="header-inner">
+          <Logo href="/" />
+          <nav className="primary" aria-label="주 메뉴">
+            {NAV_ITEMS.map(({ href, label }) => {
+              const active = pathname === href || pathname.startsWith(`${href}/`);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className={active ? "active" : undefined}
+                  aria-current={active ? "page" : undefined}
+                >
+                  {label}
+                </Link>
+              );
+            })}
+          </nav>
+          <div className="nav-tools">
+            <button
+              className="icon-btn"
+              aria-label="글 검색"
+              title={`Search (${shortcut})`}
+              onClick={() => setSearchOpen(true)}
+            >
+              <svg fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+            </button>
+            <ThemeToggle />
+            <a className="icon-btn" href="/rss.xml" aria-label="RSS 피드" title="RSS feed">
+              <svg fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 11a9 9 0 0 1 9 9" />
+                <path d="M4 4a16 16 0 0 1 16 16" />
+                <circle cx="5" cy="19" r="1.2" fill="currentColor" />
+              </svg>
+            </a>
+            <button
+              className={`icon-btn nav-burger ${mobileOpen ? "open" : ""}`}
+              aria-label={mobileOpen ? "메뉴 닫기" : "메뉴 열기"}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-drawer"
+              onClick={() => setMobileOpen((v) => !v)}
+            >
+              <span aria-hidden />
+              <span aria-hidden />
+              <span aria-hidden />
+            </button>
+          </div>
         </div>
       </header>
 
@@ -113,12 +123,13 @@ export function Header() {
           className="mobile-drawer"
           role="dialog"
           aria-modal="true"
-          aria-label="Menu"
+          aria-label="모바일 메뉴"
           onClick={() => setMobileOpen(false)}
         >
           <nav
+            ref={drawerRef}
             className="mobile-drawer-nav"
-            aria-label="Primary"
+            aria-label="주 메뉴"
             onClick={(e) => e.stopPropagation()}
           >
             {NAV_ITEMS.map(({ href, label }) => {

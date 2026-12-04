@@ -1,4 +1,4 @@
-export type ProjectStatus = "Active" | "In progress" | "Idle" | "Archived";
+export type ProjectStatus = "Active" | "In progress" | "On hold" | "Archived";
 
 export interface Project {
   slug: string;
@@ -19,9 +19,9 @@ export interface Project {
 export const PROJECTS: Project[] = [
   {
     slug: "self-hosted-newsletter",
-    title: "Self-Hosted Newsletter",
+    title: "Custom Newsletter System",
     description:
-      "외부 서비스 대신 Vercel + Resend + Neon으로 직접 짓는 뉴스레터 인프라.",
+      "Vercel, Resend, Neon을 활용해 직접 구현한 뉴스레터 시스템.",
     stack: ["Next.js", "Resend", "Neon", "Vercel Functions"],
     status: "In progress",
     startedAt: "2026-04",

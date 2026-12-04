@@ -45,7 +45,6 @@ export async function POST(req: NextRequest) {
     .set({
       status: "confirmed",
       confirmedAt: now,
-      confirmationTokenHash: null,
       confirmationTokenExpiresAt: null,
     })
     .where(

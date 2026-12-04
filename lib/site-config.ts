@@ -1,9 +1,9 @@
 export const SITE = {
   url: "https://joyousgarage.com",
   name: "JoyousGarage",
-  shortDescription: "코드, 도구, 그 사이의 노트.",
+  shortDescription: "만들고, 배우고, 기록합니다.",
   description:
-    "Notes from a garage where code becomes craft. 손으로 짓고, 글로 남깁니다.",
+    "개발자 Padawan Joy의 작업실. 만들고, 배우고, 기록합니다.",
   author: {
     name: "Padawan Joy",
     email: "padawan.joy@gmail.com",

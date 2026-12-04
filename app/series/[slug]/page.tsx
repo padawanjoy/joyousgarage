@@ -62,41 +62,46 @@ export default async function SeriesPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Header />
-      <main className="series-page">
+      <main id="main" className="series-page">
         <header className="page-header">
-          <div className="section-eyebrow">Series</div>
           <h1 className="section-title">{series.name}</h1>
           <p className="page-lead">{series.intro ?? series.description}</p>
         </header>
 
-        <section className="series-section">
-          <h2 className="series-heading">발행된 글</h2>
-          {posts.length === 0 ? (
-            <p className="muted">아직 글이 없습니다.</p>
-          ) : (
-            <ol className="series-list">
-              {posts.map((post) => (
-                <li key={post.slug}>
-                  <Link href={`/writing/${post.slug}`} className="series-item">
-                    <span className="series-num">
-                      {String(post.seriesOrder).padStart(2, "0")}
-                    </span>
-                    <span className="series-item-body">
-                      <span className="series-item-title">{post.title}</span>
-                      <span className="series-item-meta">
-                        {formatPostDate(post.date)} · {post.readingMinutes} min
+        <section className="row series-section">
+          <div className="row-head">
+            <h2 className="row-title">발행된 글</h2>
+            <p className="page-meta">{posts.length}편</p>
+          </div>
+          <div className="row-body">
+            {posts.length === 0 ? (
+              <p className="muted">아직 발행된 글이 없어요.</p>
+            ) : (
+              <ol className="series-list">
+                {posts.map((post) => (
+                  <li key={post.slug}>
+                    <Link href={`/writing/${post.slug}`} className="series-item">
+                      <span className="series-num">
+                        {String(post.seriesOrder).padStart(2, "0")}
                       </span>
-                      <span className="series-item-desc">{post.description}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ol>
-          )}
+                      <span className="series-item-body">
+                        <span className="series-item-title">{post.title}</span>
+                        <span className="series-item-meta">
+                          <span>{formatPostDate(post.date)}</span>
+                          <span>{post.readingMinutes} min read</span>
+                        </span>
+                        <span className="series-item-desc">{post.description}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
         </section>
 
         <nav className="post-back">
-          <Link href="/writing">← All posts</Link>
+          <Link className="text-link" href="/writing">All posts</Link>
         </nav>
       </main>
       <Footer />

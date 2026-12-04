@@ -22,12 +22,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const toggle = () => {
     const next: Theme = theme === "light" ? "dark" : "light";
     setTheme(next);
-    document.documentElement.setAttribute("data-theme", next);
+    const root = document.documentElement;
+    // Mixed transition durations made cards and the page background change at different times.
+    root.classList.add("theme-switching");
+    root.setAttribute("data-theme", next);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => root.classList.remove("theme-switching"));
+    });
     try {
       localStorage.setItem("jg-theme", next);
-    } catch {
-      /* noop */
-    }
+    } catch {}
   };
 
   return (

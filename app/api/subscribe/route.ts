@@ -36,14 +36,17 @@ async function sendConfirmationEmail(email: string, rawToken: string) {
   }
 
   const url = `${SITE.url}/confirm/${rawToken}`;
-  const html = `<p>${SITE.name} 뉴스레터 가입을 확정해 주세요.</p>
-<p><a href="${url}">가입 확정하기</a></p>
-<p style="color:#888;font-size:13px">본인이 요청하지 않았다면 이 메일은 무시하셔도 됩니다.</p>`;
-  const text = `${SITE.name} 뉴스레터 가입을 확정해 주세요.
+  const html = `<p>안녕하세요, Padawan Joy입니다.</p>
+<p>Builder's Letter를 구독해 주셔서 감사합니다. 아래 링크를 눌러 구독을 완료해 주세요.</p>
+<p><a href="${url}">구독 확인하기</a></p>
+<p style="color:#888;font-size:13px">확인 링크는 메일 발송 후 24시간 동안 유효해요. 직접 요청한 것이 아니라면 이 메일을 무시해 주세요.</p>`;
+  const text = `안녕하세요, Padawan Joy입니다.
+
+Builder's Letter를 구독해 주셔서 감사합니다. 아래 링크를 눌러 구독을 완료해 주세요.
 
 ${url}
 
-본인이 요청하지 않았다면 이 메일은 무시하셔도 됩니다.`;
+확인 링크는 메일 발송 후 24시간 동안 유효해요. 직접 요청한 것이 아니라면 이 메일을 무시해 주세요.`;
 
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -54,7 +57,7 @@ ${url}
     body: JSON.stringify({
       from: FROM_ADDRESS,
       to: [email],
-      subject: `${SITE.name} 뉴스레터 가입을 확정해 주세요`,
+      subject: `[${SITE.name}] 뉴스레터 구독을 확인해 주세요`,
       html,
       text,
     }),

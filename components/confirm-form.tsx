@@ -23,12 +23,12 @@ export function ConfirmForm({ token }: { token: string }) {
         body: JSON.stringify({ token }),
       });
       if (!res.ok) {
-        setState({ kind: "error", message: "잠시 후 다시 시도해 주세요." });
+        setState({ kind: "error", message: "문제가 발생했어요. 잠시 후 다시 시도해 주세요." });
         return;
       }
       setState({ kind: "success" });
     } catch {
-      setState({ kind: "error", message: "잠시 후 다시 시도해 주세요." });
+      setState({ kind: "error", message: "인터넷 연결을 확인한 뒤 다시 시도해 주세요." });
     }
   }
 
@@ -50,8 +50,8 @@ export function ConfirmForm({ token }: { token: string }) {
           </svg>
         </span>
         <span className="cta-success-text">
-          <strong>가입이 확정됐어요</strong>
-          <small>첫 발송 준비되는 대로 메일로 알려드릴게요</small>
+          <strong>구독이 완료됐어요</strong>
+          <small>첫 소식은 준비되는 대로 이메일로 보내 드릴게요</small>
         </span>
       </div>
     );
@@ -62,7 +62,7 @@ export function ConfirmForm({ token }: { token: string }) {
   return (
     <form className="confirm-form" onSubmit={handleSubmit}>
       <button type="submit" disabled={submitting}>
-        {submitting ? "확정하는 중..." : "가입 확정하기"}
+        {submitting ? "구독 확인 중…" : "구독 확인하기"}
       </button>
       {state.kind === "error" && (
         <span className="cta-error" role="alert">

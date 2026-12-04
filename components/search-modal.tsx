@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useFocusTrap } from "@/lib/use-focus-trap";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Fuse, { type FuseResult } from "fuse.js";
 import { formatPostDate, type SearchIndexEntry } from "@/lib/post-utils";
@@ -15,6 +17,9 @@ export function SearchModal({ open, onClose }: Props) {
   const [index, setIndex] = useState<SearchIndexEntry[] | null>(null);
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  useFocusTrap(dialogRef, open);
 
   useEffect(() => {
     if (!open || index) return;
@@ -67,22 +72,24 @@ export function SearchModal({ open, onClose }: Props) {
         setActive((i) => Math.max(i - 1, 0));
       } else if (e.key === "Enter" && results[active]) {
         e.preventDefault();
-        window.location.href = `/writing/${results[active].slug}`;
+        onClose();
+        router.push(`/writing/${results[active].slug}`);
       }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [open, results, active, onClose]);
+  }, [open, results, active, onClose, router]);
 
   if (!open) return null;
 
   return (
     <div className="search-overlay" onClick={onClose}>
       <div
+        ref={dialogRef}
         className="search-modal"
         role="dialog"
         aria-modal="true"
-        aria-label="Search"
+        aria-label="글 검색"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="search-input-row">
@@ -102,31 +109,42 @@ export function SearchModal({ open, onClose }: Props) {
           <input
             ref={inputRef}
             className="search-input"
-            type="text"
+            type="search"
+            aria-label="글 검색"
+            role="combobox"
+            aria-expanded={results.length > 0}
+            aria-controls="search-results"
+            aria-activedescendant={results[active] ? `search-option-${active}` : undefined}
             placeholder="제목, 설명, 태그로 검색"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             spellCheck={false}
             autoComplete="off"
           />
-          <kbd className="search-kbd">esc</kbd>
+          <kbd className="search-kbd">Esc</kbd>
         </div>
 
         <div className="search-results">
+          <p className="sr-only" aria-live="polite">
+            {index ? (query ? `검색 결과 ${results.length}개` : "") : "불러오는 중"}
+          </p>
           {!index ? (
-            <div className="search-msg">불러오는 중...</div>
+            <div className="search-msg">불러오는 중…</div>
           ) : results.length === 0 ? (
             <div className="search-msg">
-              {query ? "검색 결과 없음" : "아직 글이 없습니다"}
+              {query ? "검색 결과가 없어요." : "아직 발행된 글이 없어요."}
             </div>
           ) : (
-            <ul className="search-list">
+            <ul className="search-list" id="search-results" role="listbox" aria-label="검색 결과">
               {!query && (
-                <li className="search-section-label">최근 글</li>
+                <li className="search-section-label" role="presentation">최근 글</li>
               )}
               {results.map((post, i) => (
-                <li key={post.slug}>
+                <li key={post.slug} role="presentation">
                   <Link
+                    id={`search-option-${i}`}
+                    role="option"
+                    aria-selected={i === active}
                     href={`/writing/${post.slug}`}
                     className={`search-item ${i === active ? "active" : ""}`}
                     onClick={onClose}
@@ -147,8 +165,8 @@ export function SearchModal({ open, onClose }: Props) {
 
         <div className="search-footer">
           <span><kbd>↑</kbd><kbd>↓</kbd> 이동</span>
-          <span><kbd>↵</kbd> 열기</span>
-          <span><kbd>esc</kbd> 닫기</span>
+          <span><kbd>Enter</kbd> 열기</span>
+          <span><kbd>Esc</kbd> 닫기</span>
         </div>
       </div>
     </div>

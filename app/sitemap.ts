@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE.url}/projects`,  lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE.url}/uses`,      lastModified: now, changeFrequency: "monthly", priority: 0.5 },
     { url: `${SITE.url}/about`,     lastModified: now, changeFrequency: "yearly",  priority: 0.6 },
+    { url: `${SITE.url}/series`,    lastModified: now, changeFrequency: "monthly", priority: 0.5 },
   ];
 
   const postUrls: MetadataRoute.Sitemap = posts.map((post) => ({

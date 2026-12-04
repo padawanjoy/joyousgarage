@@ -1,11 +1,12 @@
 import { ImageResponse } from "next/og";
 import { SITE } from "@/lib/site-config";
+import { ogFonts } from "@/lib/og-fonts";
 
 export const alt = SITE.name;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OGImage() {
+export default async function OGImage() {
   return new ImageResponse(
     (
       <div
@@ -16,52 +17,26 @@ export default function OGImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "80px",
-          background:
-            "linear-gradient(135deg, #EFF2F9 0%, #E4EBF1 100%)",
-          fontFamily: "system-ui, -apple-system, sans-serif",
-          color: "#4A5560",
+          background: "#FAFAF9",
+          fontFamily: "Pretendard",
+          color: "#23262A",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <div
-            style={{
-              width: 22,
-              height: 22,
-              borderRadius: 999,
-              background: "#F08081",
-              boxShadow: "0 0 0 10px rgba(240, 128, 129, 0.18)",
-            }}
-          />
-          <div
-            style={{
-              fontSize: 32,
-              fontWeight: 600,
-              letterSpacing: "-0.02em",
-              color: "#4A5560",
-              display: "flex",
-            }}
-          >
-            <span>Joyous</span>
-            <span style={{ color: "#6E7F8D", fontWeight: 400, marginLeft: 2 }}>
-              Garage
-            </span>
+        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          <div style={{ width: 18, height: 18, borderRadius: 999, background: "#F08081" }} />
+          <div style={{ display: "flex", fontSize: 32, letterSpacing: "-0.02em" }}>
+            <span style={{ fontWeight: 600, color: "#23262A" }}>Joyous</span>
+            <span style={{ fontWeight: 400, color: "#61666D" }}>Garage</span>
           </div>
         </div>
-
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 16,
-          }}
-        >
+        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
           <div
             style={{
               fontSize: 92,
               fontWeight: 700,
-              lineHeight: 1.0,
-              letterSpacing: "-0.04em",
-              color: "#1F2A36",
+              lineHeight: 1.05,
+              letterSpacing: "-0.035em",
+              color: "#23262A",
             }}
           >
             Notes from a garage
@@ -69,27 +44,24 @@ export default function OGImage() {
           <div
             style={{
               fontSize: 50,
-              fontWeight: 300,
-              fontStyle: "italic",
-              lineHeight: 1.1,
+              fontWeight: 400,
+              lineHeight: 1.15,
               letterSpacing: "-0.02em",
-              color: "#6E7F8D",
+              color: "#61666D",
             }}
           >
             where code becomes craft.
           </div>
         </div>
-
         <div
           style={{
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            fontSize: 22,
-            color: "#6E7F8D",
-            fontFamily: "ui-monospace, 'SF Mono', monospace",
-            letterSpacing: "0.06em",
-            textTransform: "uppercase",
+            paddingTop: 28,
+            borderTop: "1px solid #E3E3DF",
+            fontSize: 24,
+            color: "#61666D",
           }}
         >
           <span>{SITE.shortDescription}</span>
@@ -97,6 +69,6 @@ export default function OGImage() {
         </div>
       </div>
     ),
-    { ...size },
+    { ...size, fonts: await ogFonts() },
   );
 }
