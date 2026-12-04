@@ -1058,7 +1058,22 @@ footer a {
 /* About, privacy */
 
 .about-bio { max-width: var(--measure); }
-.privacy-page .prose { max-width: var(--measure); padding-top: var(--s-7); border-top: 1px solid var(--line); }
+.privacy-page .prose { max-width: var(--measure); }
+.privacy-page .prose > h2:first-of-type { margin-top: var(--s-7) !important; }
+.privacy-toc ol {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  counter-reset: toc;
+}
+.privacy-toc li { counter-increment: toc; display: flex; gap: var(--s-2); font-size: 0.9375rem; line-height: 1.5; }
+.privacy-toc li::before { content: counter(toc); min-width: 1.25rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.privacy-toc a { color: var(--ink); text-decoration: none; transition: color .15s var(--ease); }
+@media (hover: hover) { .privacy-toc a:hover { color: var(--ink-strong); } }
+@media (min-width: 961px) {
+  .privacy-toc { position: sticky; top: calc(var(--header-h) + var(--s-5)); align-self: start; }
+}
 .about-aside { font-size: 0.9375rem; line-height: 1.6; color: var(--ink); }
 .about-aside a { color: var(--ink-strong); text-underline-offset: 3px; }
 @media (hover: hover) { .about-aside a:hover { color: var(--accent-deep); } }
@@ -1169,7 +1184,8 @@ footer a {
   .row-head { flex-direction: row; justify-content: space-between; align-items: baseline; }
   .footer-inner { grid-template-columns: minmax(0, 1fr); }
   .uses-list { grid-template-columns: minmax(0, 1fr); }
-  .project-entry .row-head { flex-direction: column; }
+  .project-entry .row-head,
+  .privacy-toc { flex-direction: column; }
 }
 
 @media (max-width: 720px) {
