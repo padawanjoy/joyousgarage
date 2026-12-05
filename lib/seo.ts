@@ -59,3 +59,7 @@ export const authorJsonLd = {
   knowsAbout: ["웹 개발", "모바일 개발", "데스크톱 개발", "서버 개발", "AI"],
   sameAs: [SITE.author.github, SITE.author.threads, SITE.author.x],
 };
+
+export function toJsonLdDate(date: string): string {
+  return date.includes("T") ? date : `${date}T00:00:00+09:00`;
+}

@@ -17,7 +17,7 @@ import { SITE } from "@/lib/site-config";
 import { ShareButtons } from "@/components/share-buttons";
 import { AdSlot } from "@/components/ad-slot";
 import { SERIES } from "@/lib/series";
-import { authorJsonLd, pageMeta } from "@/lib/seo";
+import { authorJsonLd, pageMeta, toJsonLdDate } from "@/lib/seo";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -80,8 +80,8 @@ export default async function PostPage({ params }: PageProps) {
       name: SITE.name,
       url: SITE.url,
     },
-    datePublished: post.date,
-    dateModified: post.updated ?? post.date,
+    datePublished: toJsonLdDate(post.date),
+    dateModified: toJsonLdDate(post.updated ?? post.date),
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": `${SITE.url}/writing/${post.slug}`,
