@@ -6,7 +6,7 @@ import { Footer } from "@/components/footer";
 import { SERIES } from "@/lib/series";
 import { getPostsInSeries, formatPostDate } from "@/lib/posts";
 import { SITE } from "@/lib/site-config";
-import { pageMeta } from "@/lib/seo";
+import { authorJsonLd, pageMeta } from "@/lib/seo";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -41,11 +41,7 @@ export default async function SeriesPage({ params }: Props) {
     description: series.description,
     url: `${SITE.url}/series/${slug}`,
     inLanguage: SITE.language,
-    author: {
-      "@type": "Person",
-      name: SITE.author.name,
-      url: `${SITE.url}/about`,
-    },
+    author: authorJsonLd,
     hasPart: posts.map((p) => ({
       "@type": "BlogPosting",
       headline: p.title,

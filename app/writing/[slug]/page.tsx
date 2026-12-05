@@ -17,7 +17,7 @@ import { SITE } from "@/lib/site-config";
 import { ShareButtons } from "@/components/share-buttons";
 import { AdSlot } from "@/components/ad-slot";
 import { SERIES } from "@/lib/series";
-import { pageMeta } from "@/lib/seo";
+import { authorJsonLd, pageMeta } from "@/lib/seo";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -74,16 +74,7 @@ export default async function PostPage({ params }: PageProps) {
     "@type": "BlogPosting",
     headline: post.title,
     description: post.description,
-    author: {
-      "@type": "Person",
-      name: SITE.author.name,
-      url: SITE.url + "/about",
-      sameAs: [
-        SITE.author.github,
-        SITE.author.threads,
-        SITE.author.x,
-      ],
-    },
+    author: authorJsonLd,
     publisher: {
       "@type": "Organization",
       name: SITE.name,
@@ -127,6 +118,12 @@ export default async function PostPage({ params }: PageProps) {
             )}
             <div className="post-meta-large">
               <time dateTime={post.date}>{formatPostDate(post.date)}</time>
+              {post.updated && post.updated !== post.date && (
+                <span>
+                  Updated{" "}
+                  <time dateTime={post.updated}>{formatPostDate(post.updated)}</time>
+                </span>
+              )}
               <span>{post.readingMinutes} min read</span>
               <span className="post-cat">{post.category}</span>
             </div>

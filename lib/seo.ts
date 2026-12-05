@@ -48,3 +48,14 @@ export function pageMeta({ path, title, description, article }: PageMetaInput): 
     },
   };
 }
+
+export const authorJsonLd = {
+  "@type": "Person",
+  name: SITE.author.name,
+  url: `${SITE.url}/about`,
+  jobTitle: "Full-stack Developer",
+  description:
+    "20년 가까이 웹, 모바일, 데스크톱, 서버, AI 등 다양한 분야에서 개발해 온 개발자입니다.",
+  knowsAbout: ["웹 개발", "모바일 개발", "데스크톱 개발", "서버 개발", "AI"],
+  sameAs: [SITE.author.github, SITE.author.threads, SITE.author.x],
+};

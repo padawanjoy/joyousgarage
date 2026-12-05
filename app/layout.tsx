@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SITE } from "@/lib/site-config";
+import { authorJsonLd } from "@/lib/seo";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -108,16 +109,7 @@ export default function RootLayout({
               url: SITE.url,
               description: SITE.description,
               inLanguage: SITE.language,
-              author: {
-                "@type": "Person",
-                name: SITE.author.name,
-                url: `${SITE.url}/about`,
-                sameAs: [
-                  SITE.author.github,
-                  SITE.author.threads,
-                  SITE.author.x,
-                ],
-              },
+              author: authorJsonLd,
             }),
           }}
         />
