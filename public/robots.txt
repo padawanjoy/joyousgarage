@@ -1,0 +1,6 @@
+#DaumWebMasterTool:54505a56cd0d1ca80ee7362ba9f6bfc06bf3360ae56ef57e98a3b883812c9726:/LuF4reHt4HNqzRw5Ko4bw==
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://joyousgarage.com/sitemap.xml
