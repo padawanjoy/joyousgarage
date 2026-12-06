@@ -49,7 +49,7 @@ const SECTIONS: UsesSection[] = [
   {
     heading: "Browser & Everyday Apps",
     items: [
-      { name: "Arc", note: "메인 브라우저" },
+      { name: "Chrome, Edge, Aside, Arc", note: "사용하는 브라우저" },
       { name: "Raycast", note: "Spotlight 대체" },
       { name: "1Password", note: "비밀번호 및 시크릿 관리" },
       { name: "Notion", note: "장기 기록 및 기획" },
@@ -74,6 +74,7 @@ const SECTIONS: UsesSection[] = [
     heading: "Design",
     items: [
       { name: "Figma", note: "와이어프레임 및 목업" },
+      { name: "Sketch", note: "UI 디자인" },
       { name: "Photoshop", note: "래스터 이미지 편집" },
       { name: "Illustrator", note: "벡터 그래픽 및 아이콘" },
       { name: "Excalidraw", note: "다이어그램 및 아이디어 정리" },
