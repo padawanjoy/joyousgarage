@@ -1,0 +1,177 @@
+---
+title: "양자내성암호(PQC)란? 제 블로그의 HTTPS 접속에 적용됐는지 직접 확인해 봤습니다"
+date: "2026-12-07"
+category: "Deep Dive"
+description: "양자내성암호가 무엇인지 쉽게 풀고, 내 사이트 HTTPS가 X25519MLKEM768을 쓰는지 브라우저와 Node로 확인하는 방법까지"
+tags: ["post-quantum", "pqc", "tls", "https", "vercel", "security"]
+---
+
+지난번 [AI RSA 해독 소문 글](/writing/ai-rsa-rumor-explained)을 올린 다음, 12월 5일에 오픈AI와 앤트로픽이 공동성명을 냈어요. 지금 인터넷에서 쓰는 암호 일부에서 약점을 찾았고, 두 회사의 시스템을 양자내성암호로 옮기는 일정을 2027년 상반기로 앞당긴다는 내용이었죠.
+
+이런 소식을 보면 개발자로서 궁금한 게 하나 생깁니다. '그럼 내 사이트는 지금 어떤 암호로 접속되고 있을까?'
+
+그래서 제 블로그, 그리고 뉴스레터 기능이 연결하는 외부 서비스까지 직접 확인해 봤습니다. 결과부터 말하면 JoyousGarage 블로그의 HTTPS 접속은 이미 양자내성암호를 쓰고 있었어요.
+
+이번 글에서는 양자내성암호가 무엇인지 알아보고, 내 사이트가 쓰고 있는지 확인하는 방법 두 가지를 정리해 보겠습니다.
+
+## 양자내성암호(PQC)란?
+
+주소가 `https://`로 시작하는 사이트에 접속하면, 브라우저와 서버는 짧은 순간에 두 가지 일을 합니다.
+
+1. **키 교환:** 둘만 아는 비밀 키를 만들어요. 이후에 오가는 데이터는 이 키로 암호화됩니다.
+2. **인증서 확인:** 지금 접속한 서버가 진짜 그 사이트가 맞는지 확인해요. 이 과정에는 전자서명이 쓰여요. 믿을 수 있는 기관이 인증서에 서명을 해 두고, 브라우저가 그 서명을 검사하는 방식이에요.
+
+지금까지 이 두 과정은 주로 RSA나 타원곡선 암호를 사용해 왔어요. 둘 다 "지금의 컴퓨터로는 풀려면 너무 오래 걸리는 수학 문제"를 바탕으로 안전성을 지키는 방식입니다. 큰 수를 소인수분해하는 문제나, 타원곡선 위의 이산로그 문제 같은 것들이죠.
+
+문제는 양자컴퓨터예요. 1994년에 알려진 쇼어 알고리즘을 쓰면, 양자컴퓨터로 이 두 문제를 빠르게 풀 수 있어요. 다만 그러려면 오류 없이 계산할 수 있는 큐비트(양자컴퓨터의 계산 단위)를 아주 많이 갖춘, 성능이 매우 높은 양자컴퓨터가 필요합니다.
+
+지금의 양자컴퓨터는 아직까지 그 정도 수준은 아니지만, 언젠가 가능해질 걸 대비해서 바탕이 되는 수학 자체를 바꾼 암호가 바로 **양자내성암호**(PQC, Post-Quantum Cryptography)예요.
+
+양자내성암호는 양자컴퓨터로도 빠르게 푸는 방법이 알려지지 않은, 기존과 다른 수학 문제를 사용합니다. 대표적인 게 격자(lattice) 문제고요. 미국 국립표준기술연구소(NIST)는 2024년 8월 13일에 첫 표준 세 가지를 확정했어요.
+
+| 표준 | 용도 | 바탕이 되는 수학 |
+|---|---|---|
+| ML-KEM (FIPS 203) | 키 교환 | 격자 |
+| ML-DSA (FIPS 204) | 전자서명 (인증서 확인 등) | 격자 |
+| SLH-DSA (FIPS 205) | 전자서명 (인증서 확인 등) | 해시 |
+
+### 암호를 풀 만한 양자컴퓨터도 아직 없는데, 왜 지금 이슈일까?
+
+"지금 수집해 두고 나중에 해독하는" 공격 때문이에요. 오늘 오가는 암호화된 데이터를 그대로 저장해 뒀다가, 나중에 암호를 풀 수 있게 됐을 때 해독하는 방식입니다. 키 교환을 지금 양자내성암호로 바꿔 두면, 오늘 저장된 데이터는 나중에도 풀기 어려워져요. 그래서 Chrome과 Vercel도 인증서보다 키 교환을 먼저 바꿨어요.
+
+## HTTPS에서는 하이브리드 방식으로: X25519MLKEM768
+
+앞에서 말한 HTTPS 접속의 두 과정 중, 지금 양자내성암호로 바뀌고 있는 건 키 교환이에요. 그런데 키 교환에서도 양자내성암호만 단독으로 쓰지는 않아요. 지금 널리 쓰이는 방식은 **X25519MLKEM768**이라는 하이브리드 방식입니다.
+
+하이브리드라는 이름 그대로 두 가지를 동시에 사용해요. 기존 타원곡선 키 교환인 X25519와 양자내성암호인 ML-KEM-768을 함께 돌리고, 두 결과를 합쳐서 비밀 키를 만드는 방식이에요. 그래서 둘 중 하나만 버텨도 비밀 키는 안전하다는 장점이 있죠. 이 방식은 2026년 8월에 RFC 10024로 표준이 됐고, Chrome은 131 버전부터 기본으로 쓰고 있어요.
+
+양자내성암호는 아직 역사가 짧아서, 앞으로 약점이 발견될 가능성을 완전히 배제할 수 없습니다. 실제로 11월 30일에 앤트로픽이 낸 논문도 격자 암호를 공격하는 방법을 이론적으로 찾은 내용이었어요. 하이브리드 방식이라면 혹시 격자 쪽에 문제가 생겨도, 지금의 컴퓨터를 상대로는 X25519가 여전히 막아 줍니다.
+
+그럼 지금 내가 운영하는 사이트는 어떤 상태인지, 확인하는 방법을 살펴볼까요?
+
+## 방법 1. 브라우저에서 확인하기
+
+가장 쉬운 방법은 Chrome 개발자 도구예요.
+
+1. 확인할 사이트를 Chrome으로 엽니다. 주소가 `https://`로 시작하는 실제 사이트여야 해요.
+2. 페이지에서 마우스 오른쪽 버튼을 눌러 **Inspect**를 엽니다.
+3. 개발자 도구 위쪽 탭에서 **Security**를 엽니다. 탭이 안 보이면 `>>` 버튼을 눌러 찾을 수 있어요.
+4. "Reload to view details"가 보이면 페이지를 새로고침합니다.
+5. 왼쪽 목록에서 **Main origin** 아래에 있는 사이트 주소를 누르면, 오른쪽에 연결 정보가 나와요.
+
+오른쪽 **Connection** 항목의 **Key exchange**가 `X25519MLKEM768`이면 그 사이트와의 연결은 양자내성 키 교환을 쓰고 있는 거예요. `X25519`만 보이면 아직 기존 방식이고요.
+
+![Chrome 개발자 도구 Security 탭에서 joyousgarage.com을 연 화면. Connection 항목의 Key exchange가 X25519MLKEM768, Server signature가 RSA-PSS with SHA-256으로 표시되어 있다](/images/post-quantum-https-check/01-chrome-security-connection.webp)
+
+제 블로그를 열어 보니 Key exchange에 `X25519MLKEM768`이 표시됐어요.
+
+다만 이 방법은 지금 쓰는 브라우저와 그 사이트 사이의 연결만 보여줍니다. 내 서버가 다른 서비스로 보내는 연결까지는 알 수 없어요.
+
+## 방법 2. Node로 여러 서버를 한 번에 확인하기
+
+제 블로그는 Vercel에서 돌아가고, 뉴스레터 기능은 서버에서 Resend(메일 발송)와 Neon(DB)으로 연결합니다. 이렇게 서버가 밖으로 나가는 연결은 브라우저로 볼 수 없어서, Node로 짧은 스크립트를 만들어 확인했어요.
+
+원리는 간단합니다. 스크립트가 서버에 접속할 때, 쓸 수 있는 키 교환 방식을 **X25519MLKEM768 하나로만 고정**해 둬요. 서버가 이 방식을 지원하면 접속에 성공하고, 지원하지 않으면 접속 전에 암호 방식을 맞추는 과정(핸드셰이크)에서 실패합니다. 성공하면 지원, 실패하면 미지원으로 판단하는 거예요.
+
+아래 과정은 모두 **내 컴퓨터의 터미널**(Mac은 '터미널' 앱, Windows는 '명령 프롬프트')에서 하면 돼요. 사이트 프로젝트 폴더와는 상관없고, Node만 설치되어 있으면 됩니다.
+
+**1) Node 안의 OpenSSL 버전 확인**
+
+Node는 암호화 접속을 할 때 자기 안에 들어 있는 OpenSSL이라는 암호 라이브러리를 씁니다. ML-KEM은 이 OpenSSL의 3.5 버전부터 지원돼요. 그보다 낮은 버전이면 Node가 X25519MLKEM768이라는 방식 자체를 몰라서, 서버의 지원 여부와 상관없이 스크립트가 제대로 동작하지 않습니다. 그래서 먼저 버전을 확인해야 해요.
+
+```bash
+node -p "process.versions.openssl"
+```
+
+`3.5.0` 이상이 나오면 됩니다. 제가 확인한 환경은 Node 22.23.5에 OpenSSL 3.5.9였어요. 3.5보다 낮으면 Node를 최신 버전으로 올려 주세요.
+
+**2) 스크립트 파일 만들기**
+
+아래 코드를 원하는 폴더에 `pq-check.js`라는 이름으로 저장합니다.
+
+```js
+const tls = require("tls");
+
+const group = process.env.GROUP || "X25519MLKEM768";
+const hosts = process.argv.slice(2);
+
+(async () => {
+  for (const host of hosts) {
+    await new Promise((resolve) => {
+      const socket = tls.connect(
+        { host, port: 443, servername: host, ecdhCurve: group, timeout: 8000 },
+        () => {
+          console.log(host, "OK", socket.getProtocol());
+          socket.end();
+          resolve();
+        }
+      );
+      socket.on("error", (e) => {
+        console.log(host, "FAIL", e.message.split("\n")[0]);
+        resolve();
+      });
+      socket.on("timeout", () => {
+        console.log(host, "TIMEOUT");
+        socket.destroy();
+        resolve();
+      });
+    });
+  }
+})();
+```
+
+`ecdhCurve`가 키 교환 방식을 정하는 옵션이에요. 여기에 X25519MLKEM768 하나만 넣어서 다른 방식으로는 접속하지 못하게 한 거죠.
+
+**3) 실행하기**
+
+`pq-check.js`를 저장한 폴더에서, 확인하고 싶은 주소를 뒤에 붙여 실행합니다. 주소는 `https://` 없이 도메인만 쓰면 돼요.
+
+```bash
+node pq-check.js joyousgarage.com api.resend.com github.com
+```
+
+지원하는 서버는 `OK TLSv1.3`, 지원하지 않는 서버는 `FAIL`과 함께 `SSL alert number 40`(핸드셰이크 실패)이 출력됩니다.
+
+확인해 보면서 처음에는 `socket.getEphemeralKeyInfo()`로 실제 쓰인 키 교환 방식을 출력하려고 했는데, 하이브리드 방식으로 접속하면 빈 객체 `{}`만 나오더라고요. 같은 스크립트를 `GROUP=X25519`로 돌리면 `X25519`가 제대로 찍히는 걸 보면, 아직 하이브리드 방식의 이름을 돌려주지 않는 것 같아요. 그래서 이름을 읽는 대신, 하나로 고정했을 때 접속이 되는지로 지원 여부를 확인하는 방식을 썼어요.
+
+### 확인 결과 (2026년 12월 6일 기준)
+
+| 대상 | X25519MLKEM768 |
+|---|---|
+| joyousgarage.com (이 블로그) | 지원 |
+| api.resend.com (메일 발송 API) | 지원 |
+| console.neon.tech (Neon 콘솔) | 지원 |
+| www.naver.com, stibee.com | 지원 |
+| www.daum.net, github.com, maily.so | 미지원 |
+
+이 블로그는 Vercel에 올라가 있어요. Vercel은 2025년 11월 7일부터 모든 도메인에 X25519MLKEM768을 기본으로 켜 두었다고 밝히고 있습니다. 그래서 제가 아무것도 하지 않았는데도 이미 적용돼 있었던 거예요.
+
+서버에서 밖으로 나가는 연결은 상대 서비스와 내 쪽 런타임(실행 환경)이 둘 다 지원해야 합니다. Resend API는 지원하는 걸 확인했고, Vercel은 지원 중인 Node.js 버전 모두가 X25519MLKEM768을 쓸 수 있다고 안내해요. 다만 Node.js 20 이하를 쓰고 있다면 24 이상으로 올리라고 하니, Vercel 프로젝트 설정에서 Node.js 버전을 한 번 확인해 보시면 좋겠습니다.
+
+Neon은 콘솔 주소로만 확인했어요. 실제 DB에 연결하는 주소는 프로젝트마다 달라서, 자기 DB 주소로 한 번 더 돌려 봐야 정확합니다.
+
+미지원으로 나온 곳은 제가 확인한 시점의 결과예요. 이런 설정은 서비스 쪽에서 언제든 바뀔 수 있으니, 필요할 때 다시 확인해 보시는 게 좋아요.
+
+## 아직 남은 것: 인증서
+
+키 교환은 이렇게 이미 변경되는 중이지만, 처음에 말한 두 번째 과정인 인증서는 아직이에요.
+
+Vercel 기준으로 지금 인증서는 RSA-2048 키를 쓰고 있고, 인증서가 갱신될 때마다 ECDSA P-384로 바꾸는 중이라고 해요. 둘 다 양자내성암호는 아닙니다. 공개적으로 신뢰받는 양자내성 인증서가 아직 없기 때문인데, Vercel은 2027년에 더 널리 쓸 수 있게 될 것으로 보고 있어요.
+
+앞의 Chrome 화면에서도 Server signature가 `RSA-PSS with SHA-256`으로 나와요. 키 교환은 양자내성 방식인데, 서버가 자기를 증명하는 서명은 아직 RSA라는 뜻이에요.
+
+인증서가 키 교환보다 덜 급한 이유도 있습니다. 인증서는 접속하는 그 순간에 진짜 서버인지 확인하는 용도라서, 앞에서 말한 "저장해 뒀다가 나중에 푸는" 공격이 통하지 않거든요. Google도 같은 이유로 키 교환을 먼저 옮기고 있다고 설명합니다.
+
+## 마치며
+
+양자내성암호는 양자컴퓨터로도 빠르게 풀 수 없다고 알려진 수학 문제를 바탕으로 한 암호예요. HTTPS에서는 기존 방식과 함께 쓰는 하이브리드 방식(X25519MLKEM768)으로 이미 널리 적용되고 있고요. 제 블로그처럼 Vercel 같은 플랫폼을 쓰고 있다면 키 교환은 이미 넘어가 있을 가능성이 높습니다. 직접 서버를 운영하거나 외부 서비스와 많이 연결한다면, 위 스크립트로 한 번 확인해 보세요.
+
+## 참고한 자료
+
+- [Joint statement from OpenAI and Anthropic on recent advances in cryptography](https://openai.com/index/joint-statement-recent-advances-cryptography/) (OpenAI)
+- [Vercel's response to the NSA guidance on post-quantum cryptography](https://vercel.com/blog/vercels-response-to-the-nsa-guidance-on-post-quantum-cryptography) (Vercel)
+- [Encryption and TLS: Post-quantum cryptography](https://vercel.com/docs/security/encryption) (Vercel Docs)
+- [FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard](https://csrc.nist.gov/pubs/fips/203/final) (NIST)
+- [RFC 10024: Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3](https://datatracker.ietf.org/doc/rfc10024/) (IETF)
+- [Is your domain using post-quantum encryption? Now you can see for yourself](https://blog.cloudflare.com/post-quantum-visibility/) (Cloudflare)
+- [Advancing Our Amazing Bet on Asymmetric Cryptography](https://blog.google/chromium/advancing-our-amazing-bet-on-asymmetric/) (Google)
