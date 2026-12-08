@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useFocusTrap } from "@/lib/use-focus-trap";
 import { ThemeToggle } from "./theme-toggle";
 import { Logo } from "./logo";
@@ -15,18 +15,24 @@ const NAV_ITEMS = [
   { href: "/about", label: "About" },
 ] as const;
 
+const subscribeNothing = () => () => {};
+const getShortcut = () => (/Mac|iPhone|iPad/i.test(navigator.userAgent) ? "⌘K" : "Ctrl+K");
+const getServerShortcut = () => "⌘K";
+
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
   const drawerRef = useRef<HTMLElement>(null);
-  const [shortcut, setShortcut] = useState("⌘K");
+  const shortcut = useSyncExternalStore(subscribeNothing, getShortcut, getServerShortcut);
+  const [prevPathname, setPrevPathname] = useState(pathname);
   useFocusTrap(drawerRef, mobileOpen);
 
-  useEffect(() => {
-    if (!/Mac|iPhone|iPad/i.test(navigator.userAgent)) setShortcut("Ctrl+K");
-  }, []);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
+    setMobileOpen(false);
+  }
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60);
@@ -47,10 +53,6 @@ export function Header() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
 
   useEffect(() => {
     if (mobileOpen) {

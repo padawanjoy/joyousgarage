@@ -16,10 +16,19 @@ export function SearchModal({ open, onClose }: Props) {
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState<SearchIndexEntry[] | null>(null);
   const [active, setActive] = useState(0);
+  const [prevOpen, setPrevOpen] = useState(open);
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   useFocusTrap(dialogRef, open);
+
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (!open) {
+      setQuery("");
+      setActive(0);
+    }
+  }
 
   useEffect(() => {
     if (!open || index) return;
@@ -30,12 +39,9 @@ export function SearchModal({ open, onClose }: Props) {
   }, [open, index]);
 
   useEffect(() => {
-    if (open) {
-      const t = setTimeout(() => inputRef.current?.focus(), 30);
-      return () => clearTimeout(t);
-    }
-    setQuery("");
-    setActive(0);
+    if (!open) return;
+    const t = setTimeout(() => inputRef.current?.focus(), 30);
+    return () => clearTimeout(t);
   }, [open]);
 
   const results = useMemo<SearchIndexEntry[]>(() => {
@@ -53,10 +59,6 @@ export function SearchModal({ open, onClose }: Props) {
     });
     return fuse.search(query).slice(0, 12).map((r: FuseResult<SearchIndexEntry>) => r.item);
   }, [query, index]);
-
-  useEffect(() => {
-    setActive(0);
-  }, [query]);
 
   useEffect(() => {
     if (!open) return;
@@ -117,7 +119,10 @@ export function SearchModal({ open, onClose }: Props) {
             aria-activedescendant={results[active] ? `search-option-${active}` : undefined}
             placeholder="제목, 설명, 태그로 검색"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setActive(0);
+            }}
             spellCheck={false}
             autoComplete="off"
           />

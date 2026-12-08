@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Logo } from "./logo";
 
+const subscribeNothing = () => () => {};
+const getYear = () => new Date().getFullYear();
+const getServerYear = () => 2026;
+
 export function Footer() {
-  const [year, setYear] = useState(2026);
-  useEffect(() => setYear(new Date().getFullYear()), []);
+  const year = useSyncExternalStore(subscribeNothing, getYear, getServerYear);
 
   return (
     <footer>
