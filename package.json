@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
@@ -19,10 +19,10 @@
     "drizzle-orm": "^0.45.2",
     "fuse.js": "^7.0.0",
     "gray-matter": "^4.0.3",
-    "next": "^15.5.29",
+    "next": "^16.5.1",
     "next-mdx-remote": "^6.0.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "reading-time": "^1.5.0",
     "rehype-pretty-code": "^0.14.0",
     "remark-gfm": "^4.0.1",
@@ -35,7 +35,7 @@
     "dotenv": "^17.4.2",
     "drizzle-kit": "^0.31.10",
     "eslint": "^9.0.0",
-    "eslint-config-next": "^15.5.29",
+    "eslint-config-next": "^16.5.1",
     "typescript": "^5.7.0"
   }
 }

@@ -86,6 +86,7 @@ export default function RootLayout({
     <html
       lang="ko"
       data-theme="light"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${outfit.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
