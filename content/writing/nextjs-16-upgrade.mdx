@@ -1,0 +1,212 @@
+---
+title: "Next.js 16 업그레이드: 15.5에서 16.5로 블로그를 직접 올려 봤습니다"
+date: "2026-12-08"
+category: "Tutorial"
+description: "Next.js 15 지원 연장을 계기로 블로그를 16.5로 올리며 만난 변화: proxy.ts, Turbopack 빌드 시간, 스크롤 동작, 새 lint 규칙까지"
+tags: ["nextjs", "nextjs-16", "turbopack", "upgrade", "vercel", "react"]
+---
+
+이 블로그는 Next.js 15로 만들었어요. Next.js 15의 유지보수 기간이 원래 2026년 10월 21일까지라서, 그 전에 16으로 올릴 생각이었습니다. 그런데 현업이 바쁘다는 핑계로 계속 미뤄 왔어요.
+
+다행히 Next.js 팀이 15의 유지보수 기간을 2027년 1월 31일까지로 연장했고, 저도 잠깐 여유가 생겨서, 미뤄 뒀던 업그레이드를 지금 해 봤어요.
+
+이번 글에서는 Next.js 15.5.29에서 16.5.1로 올리면서 실제로 손댄 부분과, 올리고 나서야 발견한 동작 변화를 정리해 보겠습니다.
+
+## Next.js 15는 언제까지 지원될까?
+
+Next.js 공식 지원 정책을 보면 버전마다 단계가 나뉘어 있어요.
+
+| 버전 | 출시일 | 상태 |
+|---|---|---|
+| 16.x | 2025년 10월 21일 | Active LTS |
+| 15.x | 2024년 10월 21일 | Maintenance LTS |
+| 14.x 이하 | - | 지원 종료 |
+
+Active LTS는 지금 주력으로 지원하는 버전이고, Maintenance LTS는 꼭 필요한 버그 수정과 보안 업데이트만 나오는 단계입니다. 15는 원래 2026년 10월 21일에 Maintenance LTS가 끝날 예정이었는데, 업그레이드할 시간을 더 주려고 2027년 1월 31일까지 연장되었고, 그때까지 보안 릴리스를 받을 수 있게 되었어요.
+
+그리고 12월 15일에는 Next.js의 정기 보안 릴리스도 예정되어 있어요. 공지에 따르면 이번 패치는 16.x 버전 중 16.5.x에 적용됩니다. 어차피 1월 말까지는 옮겨야 하니, 이번 기회에 최신 버전으로 올리기로 했어요.
+
+## 업그레이드 전에 확인한 것
+
+먼저 블로그가 어떤 상태인지부터 확인해 봤습니다.
+
+| 항목 | 상태 |
+|---|---|
+| Next.js | 15.5.29 (App Router) |
+| Node.js | 22 |
+| 미들웨어 | `middleware.ts`로 예전 티스토리 주소에 410 응답 |
+| lint | `package.json`에 `"lint": "next lint"` |
+| 페이지 `params` | 이미 `await params`로 사용 |
+
+Next.js 16은 Node.js 20.9 이상이 필요한데, 이미 Node.js 22를 사용하고 있어서 문제없었어요. 16부터는 동적 경로의 매개변수(`params`)나 쿠키(`cookies()`)에 비동기 방식으로 접근해야 하는데, 제 블로그는 이미 `await`를 사용하고 있어서 이것 역시 손댈 곳이 없었습니다.
+
+## Step 1. 패키지 올리기
+
+블로그 프로젝트 폴더에서 터미널을 열고, Next.js와 React, 그리고 ESLint 설정 패키지를 함께 올렸습니다.
+
+```bash
+npm install next@16.5.1 eslint-config-next@16.5.1 react@latest react-dom@latest
+```
+
+설치를 마치고 코드 수정 없이 `npm run build`부터 돌려 봤어요. 빌드는 성공했는데, 경고가 하나 떴어요.
+
+```
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead.
+```
+
+이 경고는 잠시 후에 처리해 보겠습니다.
+
+그리고 빌드 과정에서 Next.js가 `tsconfig.json`을 자동으로 수정했어요. `jsx` 값이 `preserve`에서 `react-jsx`로 바뀌었고, `include`에는 `.next/dev/types/**/*.ts`가 추가됐어요. Next.js 16에 맞게 변경된 설정이라 별도로 수정하지 않고 그대로 커밋했습니다.
+
+## Turbopack이란?
+
+빌드 로그 첫 줄도 달라졌어요.
+
+```
+▲ Next.js 16.5.1 (Turbopack)
+```
+
+Next.js 16부터는 `next dev`와 `next build`가 기본으로 Turbopack을 씁니다. 저는 `package.json`의 스크립트를 따로 수정하지 않았는데, 버전만 올렸는데도 번들러가 바뀌었어요.
+
+번들러는 프로젝트에 흩어져 있는 수십, 수백 개의 JavaScript·TypeScript 파일과 CSS를 브라우저와 서버가 실행할 수 있는 형태로 묶어 주는 도구입니다. Next.js는 오랫동안 webpack을 사용해 왔는데요. Turbopack은 webpack의 창시자인 Tobias Koppers가 개발을 주도한 Rust 기반의 번들러예요.
+
+Turbopack의 가장 큰 장점은 이미 처리한 작업의 결과를 재사용하고, 변경된 부분만 다시 처리한다는 점이에요. 개발 서버에서도 필요한 페이지만 그때그때 번들링하기 때문에 초기 실행이 빠르고 코드 변경 사항도 빠르게 반영돼요.
+
+Next.js 팀에 따르면 Turbopack은 기존 webpack 대비 프로덕션 빌드 속도가 2~5배, Fast Refresh 속도가 최대 10배 빠르다고 해요. 기존 webpack 설정을 유지해야 하는 프로젝트라면 `next build --webpack` 옵션으로 webpack을 계속 사용할 수도 있어요.
+
+### 실제 빌드 시간은 얼마나 달라졌을까
+
+실제로 얼마나 빨라졌는지 궁금해서 직접 빌드 시간을 측정해 봤어요. 매번 `.next` 폴더를 지운 뒤 처음부터 빌드하는 방식으로, 버전별로 세 번씩 진행했어요.
+
+| 항목 | 15.5.29 (webpack) | 16.5.1 (Turbopack) |
+|---|---|---|
+| 컴파일 | 4.4 ~ 4.9초 | 1.54 ~ 1.65초 |
+| 빌드 전체 | 12.9 ~ 14.0초 | 5.5 ~ 5.8초 |
+
+측정은 맥북에서 실행한 리눅스 가상 머신(arm64, 4코어)에서 진행했어요. Vercel에서 실제로 배포할 때 걸리는 시간과는 차이가 있을 수 있어요. 글이 스무 편도 안 되는 작은 블로그라 줄어든 시간은 몇 초에 불과하지만, 전체 빌드 시간은 절반 이하로 줄었어요.
+
+## Step 2. middleware.ts를 proxy.ts로
+
+이제 빌드할 때 떴던 경고를 처리할 차례예요. Next.js 16부터는 `middleware.ts` 대신 `proxy.ts`를 사용하도록 권장하고 있어요. 페이지에 요청이 도달하기 전에 먼저 처리하는 역할을 이름에서 더 명확하게 드러내기 위한 변경이에요.
+
+수정할 부분은 두 가지예요. 파일 이름을 `proxy.ts`로 바꾸고, export하는 함수 이름도 `proxy`로 바꾸면 돼요.
+
+```bash
+git mv middleware.ts proxy.ts
+```
+
+```ts
+// proxy.ts
+import { NextResponse } from "next/server";
+
+export function proxy() {
+  return new NextResponse("Gone", {
+    status: 410,
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
+  });
+}
+```
+
+`matcher` 설정은 그대로 두면 돼요. 제 블로그의 `proxy.ts`는 티스토리에서 블로그를 운영하던 시절의 주소로 요청이 들어오면 410(Gone) 상태 코드를 반환해요. 검색 엔진에 더 이상 사용하지 않는 주소임을 알려 검색 색인에서 제거되도록 하기 위해서예요.
+
+한 가지 알아 둘 점이 있는데요. `proxy.ts`는 Node.js 런타임에서만 동작하고 다른 런타임으로 변경할 수 없습니다. 기존 미들웨어에서 Edge 런타임을 사용하고 있고 이를 유지해야 한다면, 당분간 `middleware.ts`를 그대로 사용해야 해요. 제 블로그는 Edge 런타임에 의존하는 코드가 없어서 앞서 설명한 두 가지 변경만으로 충분했습니다.
+
+## Step 3. next lint 대신 ESLint 직접 실행하기
+
+Next.js 16부터는 코드의 오류나 권장하지 않는 패턴을 검사하는 `next lint` 명령이 사라졌어요. `next build`에서도 더 이상 린트 검사를 하지 않아요. 그래서 `package.json`의 스크립트를 ESLint가 직접 실행되도록 수정했어요.
+
+```json
+"lint": "eslint ."
+```
+
+그런데 이 상태에서 `npm run lint`를 실행하니 ESLint가 설정 파일을 읽는 과정에서 오류가 발생했어요. 기존 `eslint.config.mjs`는 이전 형식의 설정을 `FlatCompat`을 통해 불러오고 있었는데요. `eslint-config-next` 16부터는 Flat Config 형식을 기본으로 지원하기 때문에 더 이상 기존 방식으로 불러올 필요가 없었어요.
+
+설정 파일을 새 형식에 맞게 다시 작성했어요.
+
+```js
+// eslint.config.mjs
+import { defineConfig, globalIgnores } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTs from "eslint-config-next/typescript";
+
+export default defineConfig([
+  ...nextVitals,
+  ...nextTs,
+  globalIgnores([".next/**", "node_modules/**", "next-env.d.ts"]),
+]);
+```
+
+이제 린트는 정상적으로 실행되지만, Next.js 15에서는 없던 오류가 6건 나왔어요. 이 오류들은 아래에서 따로 다룰게요.
+
+## Next.js 16에서 페이지 이동 시 스크롤이 맨 위로 이동하지 않는 문제
+
+빌드도 성공하고 모든 페이지가 정상적으로 열려서 끝난 줄 알았는데요. 로컬에서 직접 테스트하다가 이상한 점을 발견했어요. 홈에서 아래로 스크롤한 뒤 최근 글을 누르면, 글 상세 페이지가 맨 위에서 열리지 않고 이전 페이지의 스크롤 위치가 그대로 유지되는 거예요. 다른 메뉴로 이동할 때도 마찬가지였고요.
+
+원인은 블로그의 CSS에 있던 코드 한 줄이었어요.
+
+```css
+/* app/globals.css */
+html {
+  scroll-behavior: smooth;
+}
+```
+
+목차 링크처럼 같은 페이지 안에서 이동할 때 부드럽게 스크롤되도록 넣어 둔 설정이에요. Next.js 15까지는 다른 페이지로 이동할 때 Next.js가 값을 잠시 `auto`로 바꿔 스크롤을 맨 위로 이동시킨 뒤 원래 값으로 되돌려 줬어요. 그래서 따로 신경 쓸 일이 없었죠.
+
+Next.js 16부터는 이 처리를 기본적으로 하지 않습니다. 페이지를 이동할 때마다 스타일을 변경하고 되돌리는 과정이 성능에 영향을 줄 수 있기 때문이라고 해요. 이전과 동일하게 동작하도록 하려면 `<html>`에 `data-scroll-behavior="smooth"` 속성을 추가하면 됩니다.
+
+```tsx
+// app/layout.tsx
+<html lang="ko" data-scroll-behavior="smooth">
+```
+
+이 속성을 추가하고 나니 페이지를 이동할 때 다시 맨 위에서 열렸어요. `scroll-behavior: smooth`를 전역으로 사용하고 있다면 업그레이드 후 페이지를 직접 이동해 보세요. 빌드 과정에서는 별다른 경고가 나오지 않기 때문에 직접 확인하지 않으면 놓치기 쉬운 문제예요.
+
+## react-hooks/set-state-in-effect 오류가 발생하는 이유
+
+Step 3에서 발생한 린트 오류 6건은 모두 같은 규칙에 걸린 것이었어요. `eslint-config-next` 16에 포함된 `eslint-plugin-react-hooks` 7의 `react-hooks/set-state-in-effect` 규칙이에요.
+
+`useEffect` 안에서 바로 `setState`를 호출하면, 첫 렌더링 이후 상태가 변경되면서 다시 렌더링이 일어나요. 사용자가 체감할 만한 문제는 아니었지만, 불필요한 렌더링이 한 번 더 발생하는 코드였습니다.
+
+예를 들어 검색창은 이런 코드였어요.
+
+```tsx
+useEffect(() => {
+  setActive(0);
+}, [query]);
+```
+
+검색어가 바뀌면 첫 번째 검색 결과가 선택되도록 초기화하는 코드예요. 검색어는 입력 이벤트에서만 변경되기 때문에 굳이 `useEffect`로 변경을 감지할 필요 없이 입력 이벤트에서 함께 처리하면 됩니다.
+
+```tsx
+onChange={(e) => {
+  setQuery(e.target.value);
+  setActive(0);
+}}
+```
+
+나머지도 같은 방향으로 고쳤어요.
+
+| 위치 | 하던 일 | 바꾼 방식 |
+|---|---|---|
+| 검색창 | 닫힐 때 검색어 초기화 | 이전 열림 상태와 비교해서 렌더링 중에 초기화 |
+| 헤더 | 페이지 이동 시 모바일 메뉴 닫기 | 이전 경로와 비교해서 렌더링 중에 닫기 |
+| 헤더 | Mac이 아니면 단축키 표시를 `Ctrl+K`로 | `useSyncExternalStore`로 브라우저 정보 읽기 |
+| 테마 | 화면이 그려진 뒤 `<html>`의 테마 값 읽기 | `useSyncExternalStore`로 `data-theme` 직접 읽기 |
+| 푸터 | 화면이 그려진 뒤 저작권 연도를 올해로 | `useSyncExternalStore`로 올해 연도 읽기 |
+
+푸터에 표시되는 연도는 처음에 렌더링 과정에서 `new Date().getFullYear()`로 바로 계산하도록 수정했어요. 하지만 블로그 페이지는 빌드할 때 HTML로 미리 생성되기 때문에 해가 바뀌어도 다음 배포 전까지 이전 연도가 표시될 수 있었어요. 대신 `useSyncExternalStore`를 사용해 서버에서 생성한 값으로 먼저 렌더링하고, 브라우저에서 현재 연도로 갱신하도록 했어요. 이렇게 해서 기존 동작을 그대로 유지할 수 있었습니다.
+
+## 마치며
+
+Next.js 15.5에서 16.5로 올리면서 수정한 부분은 생각보다 많지 않았습니다. 패키지 버전을 올리고, `middleware.ts`를 `proxy.ts`로 변경하고, ESLint 설정과 스크롤 관련 속성 한 줄을 수정한 게 전부였어요. 새로 발생한 린트 오류는 업그레이드와 별개로 정리했고요. 이 정도 변경만으로 전체 빌드 시간이 절반 이하로 줄었습니다.
+
+다만 스크롤 문제처럼 빌드 과정에서 드러나지 않는 변경 사항도 있었어요. 공식 업그레이드 가이드를 미리 살펴보고, 업그레이드 후에는 자주 사용하는 기능과 화면을 직접 확인해 보는 게 가장 확실했습니다. 아직 Next.js 15를 사용하고 있다면 2027년 1월 31일 전에 업그레이드를 준비해 보세요.
+
+## 참고한 자료
+
+- [Next.js 16 업그레이드 가이드](https://nextjs.org/docs/app/guides/upgrading/version-16)
+- [Next.js 16 출시 글](https://nextjs.org/blog/next-16)
+- [Next.js 지원 정책](https://nextjs.org/support-policy)
+- [Upcoming Next.js December Security Release](https://nextjs.org/blog/upcoming-nextjs-security-release-december-2026)
+- [Turbopack 문서](https://nextjs.org/docs/app/api-reference/turbopack)
