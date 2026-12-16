@@ -16,6 +16,7 @@ import {
 import { SITE } from "@/lib/site-config";
 import { ShareButtons } from "@/components/share-buttons";
 import { AdSlot } from "@/components/ad-slot";
+import { ADS_ENABLED } from "@/lib/ads";
 import { SERIES } from "@/lib/series";
 import { authorJsonLd, pageMeta, toJsonLdDate } from "@/lib/seo";
 
@@ -147,7 +148,7 @@ export default async function PostPage({ params }: PageProps) {
             </footer>
           )}
 
-          <AdSlot slot="9118372920" />
+          {ADS_ENABLED && <AdSlot slot="9118372920" />}
 
           <ShareButtons
             url={`${SITE.url}/writing/${post.slug}`}
