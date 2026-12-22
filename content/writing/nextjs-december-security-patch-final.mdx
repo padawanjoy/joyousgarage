@@ -1,0 +1,117 @@
+---
+title: "Next.js 16.5.2와 15.5.31 보안 패치, 사이트 세 곳에 직접 적용해 봤습니다"
+date: "2026-12-22"
+category: "Tutorial"
+description: "Next.js 16.5.2와 15.5.31 보안 패치를 적용하며 취약점 8건이 해당하는지 확인하고, next-intl 호환 버전까지 맞춘 과정"
+tags: ["nextjs", "security", "next-intl", "vercel", "turbopack"]
+---
+
+[지난 글](https://joyousgarage.com/writing/nextjs-16-upgrade)에서 이 블로그를 Next.js 16.5.1로 올린 과정을 소개했어요. 그때 12월 15일에 Next.js 보안 패치가 나올 예정이라고 말씀드렸는데요.
+
+예정대로 12월 15일에 Next.js 16.5.2와 15.5.31이 나왔어요. 저는 한국 시간으로 12월 16일 저녁에 이 블로그를 포함해 Next.js로 운영하고 있는 사이트 세 곳에 보안 패치를 적용했습니다.
+
+두 곳은 패키지 버전만 올리면 됐는데, 1년 가까이 손대지 않았던 다국어 사이트는 Vercel에서 빌드가 실패했어요.
+
+빌드 오류를 해결하고 나서 이번에 공개된 취약점 8건이 세 사이트에 해당하는지도 하나씩 확인해 봤습니다.
+
+## 사이트별 Next.js 버전과 업데이트 방법
+
+세 곳 중 두 곳은 Next.js 16을 사용하고 있고, 한 곳은 아직 15를 사용하고 있어요.
+
+| 사이트 | 이전 버전 | 적용한 버전 | 업데이트한 패키지 |
+|---|---|---|---|
+| 이 블로그 | 16.5.1 | 16.5.2 | `next`, `eslint-config-next` |
+| Next.js 15로 만든 사이트 | 15.5.29 | 15.5.31 | `next`, `eslint-config-next` |
+| 다국어 사이트 | 16.1.x | 16.5.2 | `next`, `eslint-config-next`, `next-intl` |
+
+npm을 사용하신다면 프로젝트 폴더에서 `npm ls next`로 현재 버전을 확인하고, 아래 명령어 중 버전에 맞는 하나만 실행하시면 됩니다. 저는 `eslint-config-next`도 함께 올렸어요.
+
+**Next.js 16을 사용하는 경우**
+
+```bash
+npm install next@16.5.2 eslint-config-next@16.5.2
+```
+
+**Next.js 15를 유지하는 경우**
+
+```bash
+npm install next@15.5.31 eslint-config-next@15.5.31
+```
+
+이 블로그와 Next.js 15로 만든 사이트는 코드를 수정할 필요가 없었어요. 두 곳 모두 빌드가 통과하는 걸 확인하고 바로 배포했습니다.
+
+## next-intl 버전 때문에 실패한 Vercel 빌드
+
+다국어 사이트는 올해 1월 이후로 처음 업데이트했어요. Next.js를 16.1.x에서 16.5.2로 올리고 배포했더니 Vercel 빌드 중에 npm의 `ERESOLVE` 오류가 났습니다.
+
+이 사이트에서는 다국어 지원을 위해 `next-intl`을 사용하고 있는데요. 설치돼 있던 `next-intl` 4.3.4의 `peerDependencies`를 보니 Next.js 15까지만 지원하고 있었어요. 보안 패치를 적용하기 전부터 이미 두 패키지의 버전이 맞지 않았던 거죠.
+
+Next.js 16을 지원하는 `next-intl` 4.17.3으로 올렸더니 빌드가 통과했어요. 처음 보안 패치를 적용한 커밋부터 빌드 오류를 수정한 커밋까지 한 시간이 걸렸습니다.
+
+## 이번에 공개된 취약점 8건이 제 사이트에도 해당할까?
+
+12월 1일 [사전 공지](https://nextjs.org/blog/upcoming-nextjs-security-release-december-2026)에서는 Next.js 취약점 10건을 수정할 예정이라고 했는데요. [12월 15일 발표](https://nextjs.org/blog/december-2026-security-release)를 보니 High 5건, Medium 3건으로 모두 8건이었어요.
+
+Next.js 팀이 이번 릴리스부터 Proxy(기존 미들웨어) 우회 문제를 일반 버그로 분류하기로 하면서, 예고했던 10건 중 2건을 이번 보안 패치에서 제외했기 때문입니다.
+
+발표문에는 취약점별로 어떤 조건에서 문제가 되는지 설명돼 있어요. 그 내용을 보면서 패치를 적용하기 전에 세 사이트에서 어떤 기능을 어떻게 사용하고 있었는지 확인해 봤습니다.
+
+| 취약점 | 심각도 | 사이트에서 확인한 내용 |
+|---|---|---|
+| [Server Action 리디렉션으로 인증 정보 노출](https://github.com/vercel/next.js/security/advisories/GHSA-4f2j-f7g9-g3gf) | High | 세 곳 모두 Server Action을 사용하지 않음 |
+| [`distDir` 설정으로 빌드 결과물과 암호화 키 노출](https://github.com/vercel/next.js/security/advisories/GHSA-rq6j-fh97-5944) | High | 세 곳 모두 기본값인 `.next` 사용 |
+| [스트리밍 응답에 대한 `HEAD` 요청으로 서비스 거부](https://github.com/vercel/next.js/security/advisories/GHSA-88fg-wmqf-r2vf) | High | Route Handler 6개 중 스트리밍으로 응답하는 핸들러 없음 |
+| [TIFF 이미지 최적화 중 서비스 거부](https://github.com/vercel/next.js/security/advisories/GHSA-8887-pcm3-cj28) | High | 다국어 사이트에서 이미지 최적화 사용. 사용자 이미지 업로드 기능은 없음 |
+| [가로세로 비율이 극단적인 PNG 이미지 최적화 중 서비스 거부](https://github.com/vercel/next.js/security/advisories/GHSA-7v27-pfr2-q832) | High | TIFF와 동일 |
+| [외부 링크 프리페치로 인한 XSS](https://github.com/vercel/next.js/security/advisories/GHSA-v7pf-f7p7-pj9g) | Medium | 블로그 글의 링크 주소는 직접 입력하고, 외부 링크에는 `<a>` 사용 |
+| [중복된 쿼리 매개변수로 Proxy 권한 검사 우회](https://github.com/vercel/next.js/security/advisories/GHSA-v3w4-h9c5-whmh) | Medium | 이 블로그의 Proxy와 다국어 사이트의 미들웨어에서 권한 검사를 하지 않음 |
+| [Turbopack의 인증서 검증 문제로 글꼴 변조 가능](https://github.com/vercel/next.js/security/advisories/GHSA-ccxq-p9j9-rxm5) | Medium | 이 블로그와 다국어 사이트에서 Turbopack과 `next/font/google`을 함께 사용 |
+
+### 이미지 최적화
+
+이 블로그에서는 `next/image`를 사용하지 않아요. Next.js 15로 만든 사이트는 미리 크기를 맞춰 둔 이미지를 그대로 보여 주기 위해 `unoptimized` 속성을 지정했고요. 다국어 사이트는 이미지 최적화를 사용하지만 사용자가 이미지를 올리는 기능은 없습니다.
+
+그런데 화면에서 `next/image`를 쓰는지만 봐서는 서버가 어떤 이미지를 최적화할 수 있는지까지 알기 어려워요.
+
+두 건 모두 Next.js를 직접 호스팅하는 환경에서 공격자가 만든 이미지를 서버가 가져와 최적화할 때 발생하는 문제예요. 예를 들어 사용자가 올린 프로필 사진을 최적화하는 경우가 여기에 해당할 수 있어요. 외부 이미지를 허용했다면 해당 주소에 누가 이미지를 올릴 수 있는지도 확인해야 합니다.
+
+### Turbopack으로 빌드할 때 내려받는 글꼴
+
+이 블로그와 다국어 사이트는 `next/font/google`을 사용하고 있어요. 그래서 Turbopack으로 빌드할 때 구글에서 글꼴을 내려받습니다.
+
+패치 전에는 Turbopack이 보안 사고가 발생한 인증 기관을 계속 신뢰하고 있어서, 이 과정에서 공격자가 글꼴이나 CSS를 바꿀 수 있었어요. 그러려면 빌드 서버에서 보내는 요청을 가로챌 수 있어야 하고, Turbopack이 해당 도메인에 유효하다고 판단하는 인증서도 필요합니다.
+
+### Proxy에서 권한을 확인하는 경우
+
+앞에서 말씀드린 두 건과 별개로, 이번 패치에는 중복된 쿼리 매개변수로 Proxy의 권한 검사를 우회하는 문제도 포함돼 있었어요. 같은 이름의 매개변수가 여러 번 들어왔을 때 Proxy가 권한을 확인하는 데 사용한 값과 실제로 데이터를 조회할 때 사용한 값이 다르면 문제가 될 수 있습니다.
+
+이 블로그에서는 예전 티스토리 주소로 요청이 들어오면 410 응답을 보내기 위해 Proxy를 사용하고 있어요. 다국어 사이트에서는 언어별로 경로를 구분하기 위해 미들웨어를 사용하고 있고요. 두 곳 모두 쿼리 매개변수로 접근 권한을 판단하는 코드는 없었습니다.
+
+## Next.js 15를 사용하고 있다면
+
+[Next.js 15의 유지보수 기간](https://nextjs.org/support-policy)이 연장돼서 2027년 1월 31일까지는 보안 업데이트를 받을 수 있어요.
+
+아직 15를 사용하는 사이트는 이번에 15.5.31로 배포했습니다. 별도로 Next.js 버전만 16.5.2로 바꿔서 빌드도 해 봤어요.
+
+빌드는 통과했고, 이 블로그를 업그레이드할 때처럼 빌드 과정에서 Next.js가 `tsconfig.json`을 자동으로 수정했어요. 다만 `package.json`의 `lint` 스크립트는 아직 `next lint`를 사용하고 있어서, 실제로 16으로 옮길 때는 ESLint를 직접 실행하도록 수정해야 합니다.
+
+## 마치며
+
+똑같이 Next.js 16.5.2로 올렸는데 이 블로그는 바로 배포할 수 있었고, 다국어 사이트는 `next-intl` 버전까지 올려야 했어요. 오랜만에 Next.js를 업데이트하신다면 함께 사용하는 라이브러리가 올리려는 Next.js 버전을 지원하는지도 미리 확인해 보세요.
+
+그리고 이번 [Next.js 보안 릴리스 발표문](https://nextjs.org/blog/december-2026-security-release)에서 기억해 둘 만한 문장이 하나 있었어요.
+
+> Proxy is not an authorization boundary.
+
+예를 들어 본인이 작성한 글만 수정할 수 있는 게시판이 있다고 해 볼게요. Proxy에서 로그인 여부를 확인해도 지금 수정하려는 글을 그 사용자가 작성했는지는 알 수 없잖아요.
+
+그래서 글을 수정하는 Server Action이나 Route Handler에서 로그인한 사용자가 해당 글의 작성자인지 확인해야 합니다. Proxy에서만 권한을 확인하고 있다면 실제로 데이터를 읽거나 수정하는 부분도 함께 점검해 보세요.
+
+## 참고한 자료
+
+- [Next.js 12월 보안 릴리스 사전 공지](https://nextjs.org/blog/upcoming-nextjs-security-release-december-2026)
+- [Next.js 12월 보안 릴리스 및 취약점별 영향](https://nextjs.org/blog/december-2026-security-release)
+- [Next.js 이미지 최적화와 unoptimized 설정](https://nextjs.org/docs/app/api-reference/components/image#unoptimized)
+- [Next.js 인증과 권한 검사 가이드](https://nextjs.org/docs/app/guides/authentication)
+- [Next.js 지원 정책](https://nextjs.org/support-policy)
+- [Next.js 16 업그레이드 가이드](https://nextjs.org/docs/app/guides/upgrading/version-16)
